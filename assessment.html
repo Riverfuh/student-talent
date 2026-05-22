@@ -1,0 +1,1348 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天赋探索测评 — 青少年版</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #fdf6f0 0%, #f7f0e8 50%, #faf5ef 100%);
+  min-height: 100vh;
+  color: #3d3027;
+  line-height: 1.7;
+}
+
+/* ---- Container ---- */
+.app { max-width:720px; margin:0 auto; padding:40px 24px 80px; }
+
+/* ---- Progress Bar ---- */
+.progress-wrap { margin-bottom:48px; }
+.progress-bar {
+  height:4px; background:#e8d9ca; border-radius:2px; overflow:hidden; margin-bottom:8px;
+}
+.progress-fill { height:100%; background:#c49a6c; border-radius:2px; transition:width .4s ease; }
+.progress-text { font-size:13px; color:#a0886c; text-align:right; }
+
+/* ---- Screens ---- */
+.screen { display:none; }
+.screen.active { display:block; animation: fadeIn .35s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* ---- Welcome ---- */
+.welcome { text-align:center; padding-top:60px; }
+.welcome .icon { font-size:56px; margin-bottom:20px; }
+.welcome h1 { font-size:28px; font-weight:700; margin-bottom:12px; color:#5a3e2b; }
+.welcome .subtitle { font-size:15px; color:#8b7355; max-width:440px; margin:0 auto 36px; }
+.welcome .disclaimer {
+  background:#fff; border-radius:12px; padding:20px 24px; text-align:left; font-size:14px;
+  color:#8b7355; margin-bottom:32px; box-shadow:0 2px 12px rgba(0,0,0,.04);
+}
+.welcome .disclaimer strong { color:#5a3e2b; }
+
+/* ---- Buttons ---- */
+.btn {
+  display:inline-block; padding:12px 36px; border-radius:8px; font-size:16px; font-weight:600;
+  cursor:pointer; border:none; transition:all .2s; text-decoration:none;
+}
+.btn-primary { background:#c49a6c; color:#fff; }
+.btn-primary:hover { background:#b0885c; transform:translateY(-1px); box-shadow:0 4px 16px rgba(196,154,108,.35); }
+.btn-secondary { background:#fff; color:#c49a6c; border:1.5px solid #c49a6c; }
+.btn-secondary:hover { background:#fdf6f0; }
+
+/* ---- Question Card ---- */
+.q-card {
+  background:#fff; border-radius:16px; padding:36px 32px 32px; box-shadow:0 4px 24px rgba(0,0,0,.05);
+}
+.q-label { font-size:12px; text-transform:uppercase; letter-spacing:2px; color:#c49a6c; margin-bottom:8px; font-weight:600; }
+.q-title { font-size:20px; font-weight:700; color:#3d3027; margin-bottom:8px; }
+.q-hint { font-size:14px; color:#a0886c; margin-bottom:24px; }
+
+/* ---- Likert scale ---- */
+.likert { display:flex; justify-content:space-between; gap:6px; margin-bottom:24px; }
+.likert-btn {
+  flex:1; padding:14px 4px; text-align:center; border:1.5px solid #e8d9ca; border-radius:10px;
+  background:#fdfaf7; cursor:pointer; transition:all .2s; font-size:13px; color:#8b7355;
+}
+.likert-btn:hover { border-color:#c49a6c; background:#fdf6f0; }
+.likert-btn.selected { border-color:#c49a6c; background:#fdf0e5; color:#5a3e2b; font-weight:600; }
+.likert-btn .emoji { font-size:22px; display:block; margin-bottom:4px; }
+.likert-labels { display:flex; justify-content:space-between; font-size:11px; color:#c4a88c; padding:0 4px; }
+.likert-labels span:last-child { text-align:right; }
+.likert-labels span:first-child { text-align:left; }
+.likert-labels span:nth-child(3),
+.likert-labels span:nth-child(4) { text-align:center; }
+
+/* ---- Forced Choice Pairs ---- */
+.pair-row { display:flex; gap:12px; margin-bottom:20px; align-items:stretch; }
+.pair-option {
+  flex:1; padding:20px 16px; border:2px solid #e8d9ca; border-radius:12px; cursor:pointer;
+  text-align:center; background:#fdfaf7; transition:all .2s; font-size:15px; color:#5a3e2b;
+  display:flex; align-items:center; justify-content:center;
+}
+.pair-option:hover { border-color:#c49a6c; background:#fdf6f0; }
+.pair-option.selected { border-color:#c49a6c; background:#fdf0e5; font-weight:600; }
+
+/* ---- Text Area ---- */
+.text-input { width:100%; padding:16px; border:1.5px solid #e8d9ca; border-radius:10px; font-size:15px;
+  resize:vertical; min-height:100px; font-family:inherit; background:#fdfaf7; color:#3d3027; }
+.text-input:focus { outline:none; border-color:#c49a6c; background:#fff; }
+
+/* ---- Radio Group ---- */
+.radio-group { display:flex; flex-direction:column; gap:10px; }
+.radio-item {
+  padding:14px 18px; border:1.5px solid #e8d9ca; border-radius:10px; cursor:pointer;
+  background:#fdfaf7; transition:all .2s; font-size:15px; color:#5a3e2b;
+}
+.radio-item:hover { border-color:#c49a6c; background:#fdf6f0; }
+.radio-item.selected { border-color:#c49a6c; background:#fdf0e5; font-weight:600; }
+
+/* ---- Ranking Zone ---- */
+.rank-list { display:flex; flex-direction:column; gap:8px; }
+.rank-item {
+  display:flex; align-items:center; padding:12px 16px; border:1.5px solid #e8d9ca; border-radius:10px;
+  background:#fdfaf7; cursor:pointer; transition:all .2s; font-size:14px; color:#5a3e2b;
+  user-select:none;
+}
+.rank-item:hover { border-color:#c49a6c; }
+.rank-item .rank-num {
+  width:28px; height:28px; border-radius:50%; background:#e8d9ca; display:flex;
+  align-items:center; justify-content:center; font-weight:700; font-size:14px; margin-right:12px;
+  flex-shrink:0; color:#8b7355;
+}
+.rank-item.selected .rank-num { background:#c49a6c; color:#fff; }
+.rank-item.selected { border-color:#c49a6c; background:#fdf0e5; }
+
+/* ---- Nav Buttons ---- */
+.q-nav { display:flex; justify-content:space-between; margin-top:28px; }
+.q-nav .btn { min-width:100px; text-align:center; }
+
+/* ---- Error ---- */
+.error-msg { color:#d4846c; font-size:14px; margin-top:8px; display:none; }
+
+/* ---- Report ---- */
+.report { background:#fff; border-radius:16px; padding:48px 40px; box-shadow:0 4px 24px rgba(0,0,0,.05); }
+.report h1 { font-size:26px; color:#5a3e2b; text-align:center; margin-bottom:8px; }
+.report .report-date { text-align:center; color:#a0886c; font-size:14px; margin-bottom:40px; }
+.report h2 {
+  font-size:18px; color:#5a3e2b; border-left:3px solid #c49a6c; padding-left:12px;
+  margin:36px 0 16px;
+}
+.report h3 { font-size:15px; color:#8b7355; margin:16px 0 8px; }
+
+/* Holland code badge */
+.holland-code {
+  display:flex; justify-content:center; gap:14px; margin:24px 0;
+}
+.holland-letter {
+  width:72px; height:72px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:32px; font-weight:800; color:#fff;
+}
+.holland-letter.primary { background:#c49a6c; width:88px; height:88px; font-size:38px; }
+.holland-letter.secondary { background:#d4b896; }
+.holland-letter.tertiary { background:#e0cfb8; }
+
+/* Type explanation */
+.type-card {
+  background:#fdfaf7; border-radius:12px; padding:20px 24px; margin-bottom:12px;
+  border-left:4px solid #c49a6c;
+}
+.type-card .type-name { font-weight:700; color:#5a3e2b; font-size:16px; margin-bottom:4px; }
+.type-card .type-desc { font-size:14px; color:#8b7355; }
+
+/* Quadrant chart */
+.chart-area { margin:24px 0; padding:20px; background:#fdfaf7; border-radius:12px; }
+.quadrant-grid {
+  position:relative; width:100%; max-width:400px; margin:0 auto;
+  aspect-ratio:1; border-left:2px solid #c49a6c; border-bottom:2px solid #c49a6c;
+}
+.quadrant-grid .axis-label { position:absolute; font-size:12px; color:#a0886c; }
+.quadrant-grid .dot {
+  position:absolute; width:16px; height:16px; background:#c49a6c; border-radius:50%;
+  transform:translate(-50%,50%); box-shadow:0 2px 8px rgba(196,154,108,.4);
+}
+.quadrant-grid .dot-label {
+  position:absolute; font-size:12px; font-weight:600; color:#5a3e2b; white-space:nowrap;
+  transform:translate(-50%,-50%);
+}
+
+/* Strengths list */
+.strength-item {
+  display:flex; align-items:flex-start; gap:16px; padding:16px 0; border-bottom:1px solid #f0e8dd;
+}
+.strength-item:last-child { border-bottom:none; }
+.strength-rank {
+  width:36px; height:36px; border-radius:50%; background:#c49a6c; color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;
+  flex-shrink:0;
+}
+.strength-info h4 { font-size:15px; color:#5a3e2b; margin-bottom:4px; }
+.strength-info p { font-size:13px; color:#8b7355; }
+
+/* SDT bars */
+.sdt-bar-wrap { margin:8px 0 16px; }
+.sdt-label { display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px; }
+.sdt-bar-bg { height:8px; background:#f0e8dd; border-radius:4px; overflow:hidden; }
+.sdt-bar-fill { height:100%; border-radius:4px; transition:width .6s ease; }
+.sdt-bar-fill.autonomy { background:#c49a6c; }
+.sdt-bar-fill.competence { background:#d4a87c; }
+.sdt-bar-fill.relatedness { background:#dbbd9a; }
+
+/* Recommendations */
+.rec-item {
+  background:#fdfaf7; border-radius:10px; padding:16px 20px; margin-bottom:10px;
+  display:flex; align-items:flex-start; gap:12px;
+}
+.rec-item .rec-icon { font-size:24px; flex-shrink:0; }
+.rec-item .rec-text { font-size:14px; color:#5a3e2b; }
+.rec-item .rec-reason { font-size:12px; color:#a0886c; margin-top:4px; }
+
+/* Mindset indicator */
+.mindset-indicator {
+  display:flex; align-items:center; gap:12px; margin:16px 0;
+  font-size:14px; color:#8b7355;
+}
+.mindset-line {
+  flex:1; height:8px; border-radius:4px; background:linear-gradient(to right, #e8d0b0, #c49a6c);
+  position:relative;
+}
+.mindset-line::after {
+  content:''; position:absolute; width:12px; height:12px; background:#fff; border:3px solid #c49a6c;
+  border-radius:50%; top:-2px; transform:translateX(-50%);
+}
+
+/* Reminder box */
+.reminder-box {
+  background:linear-gradient(135deg, #fdf6f0, #fdf0e5); border-radius:12px;
+  padding:24px; margin-top:32px; text-align:center; font-size:14px; color:#5a3e2b;
+}
+.reminder-box strong { color:#c49a6c; }
+
+/* ---- Restart / Reset ---- */
+.restart-link {
+  font-size:13px; color:#c4a88c; cursor:pointer; text-decoration:underline;
+  transition:color .2s; background:none; border:none; font-family:inherit;
+}
+.restart-link:hover { color:#a08060; }
+.retake-btn {
+  display:block; margin:40px auto 0; padding:10px 32px; border:1.5px solid #e8d9ca;
+  border-radius:8px; background:#fff; color:#a0886c; font-size:14px; cursor:pointer;
+  font-family:inherit; transition:all .2s;
+}
+.retake-btn:hover { border-color:#c49a6c; color:#c49a6c; background:#fdfaf7; }
+.retake-top { float:right; font-size:13px; margin-top:4px; }
+
+/* ---- No-save notice ---- */
+.no-save-notice {
+  font-size:11px; color:#d4c4b0; text-align:center; margin-top:48px;
+}
+
+/* Print */
+@media print {
+  body { background:#fff; }
+  .app { max-width:100%; padding:0; }
+  .report { box-shadow:none; border:none; }
+  .btn, .progress-wrap, .q-nav { display:none !important; }
+}
+
+/* ---- Code Gate ---- */
+.code-gate { text-align:center; padding-top:60px; }
+.code-gate .cg-icon { font-size:48px; margin-bottom:16px; }
+.code-gate h2 { font-size:22px; font-weight:700; color:#5a3e2b; margin-bottom:8px; }
+.code-gate .cg-sub { font-size:14px; color:#8b7355; margin-bottom:24px; }
+.code-input-wrap { display:flex; gap:10px; max-width:360px; margin:0 auto; }
+.code-input {
+  flex:1; padding:12px 16px; border:1.5px solid #e8d9ca; border-radius:10px;
+  font-size:16px; font-family:inherit; background:#fdfaf7; color:#3d3027;
+  text-align:center; letter-spacing:1px;
+}
+.code-input:focus { outline:none; border-color:#c49a6c; background:#fff; }
+.code-input.error { border-color:#d4846c; background:#fff5f3; }
+.code-error { color:#d4846c; font-size:13px; margin-top:10px; min-height:20px; }
+.code-hint { font-size:12px; color:#c4a88c; margin-top:32px; }
+
+/* ---- Resume prompt ---- */
+.resume-prompt {
+  background:#fdf0e5; border-radius:10px; padding:16px 20px; margin-bottom:20px;
+  font-size:14px; color:#5a3e2b; display:none; text-align:center;
+}
+.resume-prompt .resume-actions { margin-top:10px; display:flex; gap:10px; justify-content:center; }
+
+/* ---- Landing meta ---- */
+.landing-meta { text-align:center; font-size:13px; color:#a0886c; margin-top:12px; }
+
+/* Responsive */
+@media (max-width:600px) {
+  .app { padding:20px 16px 60px; }
+  .report { padding:28px 20px; }
+  .holland-letter { width:56px; height:56px; font-size:24px; }
+  .holland-letter.primary { width:68px; height:68px; font-size:28px; }
+  .likert { flex-wrap:wrap; }
+  .likert-btn { flex:1 1 18%; min-width:50px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ==================== SCREEN: Code Gate ==================== -->
+<div class="screen active" id="scr-codegate">
+  <div class="code-gate">
+    <div class="cg-icon">🔐</div>
+    <h2>天赋探索测评</h2>
+    <p class="cg-sub">青少年版 · 请输入你的访问码开始测试</p>
+    <div class="code-input-wrap">
+      <input type="text" class="code-input" id="code-input" placeholder="stt-xxxxxxxxxxxx" maxlength="16" autocomplete="off" autofocus>
+      <button class="btn btn-primary" style="width:auto;flex-shrink:0" onclick="submitCode()">验证</button>
+    </div>
+    <div class="code-error" id="code-error"></div>
+    <p class="code-hint">访问码在你的订单物流信息中<br>如有疑问请联系客服</p>
+  </div>
+</div>
+
+<!-- ==================== PROGRESS (hidden on welcome, shown on questions) ==================== -->
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-text" id="progressText">0 / 49</div>
+</div>
+
+<!-- ==================== SCREEN: Welcome/Landing ==================== -->
+<div class="screen" id="scr-landing">
+  <div class="welcome">
+    <div class="icon">🔍</div>
+    <h1>天赋探索测评</h1>
+    <p class="subtitle">青少年版 · 基于 Holland RIASEC、Big Five、VIA 性格优势等主流心理学框架</p>
+    <div class="resume-prompt" id="resumePrompt">
+      你上次有一次未完成的测试，要继续吗？
+      <div class="resume-actions">
+        <button class="btn btn-primary" style="padding:8px 24px;font-size:14px;" onclick="resumeTest()">继续上次</button>
+        <button class="btn btn-secondary" style="padding:8px 24px;font-size:14px;" onclick="startFresh()">重新开始</button>
+      </div>
+    </div>
+    <div class="disclaimer">
+      <strong>这不是一次考试，没有正确答案。</strong><br><br>
+      测评包含 49 道题，大约需要 10-15 分钟。请在一个安静不被打扰的环境里，凭第一反应作答——<strong>不要想「应该」选什么，选你最真实的那一个</strong>。<br><br>
+      <strong>适用年龄：</strong>13-18 岁（初高中阶段）<br>
+      <strong>理论依据：</strong>Holland RIASEC 职业兴趣模型、Big Five 人格模型、VIA 性格优势分类、自我决定理论 (SDT)、成长型思维理论、CliftonStrengths 优势心理学
+    </div>
+    <button class="btn btn-primary" onclick="startAssessment()">开始测评</button>
+    <div class="landing-meta">49 道行为自测题 · 约 10-15 分钟 · 七维分析</div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 1-49: Questions ==================== -->
+<div class="screen" id="screen-q"></div>
+
+<!-- ==================== SCREEN R: Report ==================== -->
+<div class="screen" id="screen-r"></div>
+
+</div>
+
+<script>
+// ==================== ACCESS CONTROL ====================
+
+// SHA-256 hashes of valid access codes — generated by generate-codes.js
+const VALID_HASHES = new Set([
+  '8e75ce803e5287b967757a09a7825f283a802c66ed8a96e5b0de85a45f96ea4a',
+  'c92c351854d8e51c858348dcc70f7f33b239070a2b078b23a4acab0d5403db40',
+  '82ff668b7b24f3de90492144cc87e4a0d173a86d644812a258b8ba17df46350a',
+  'f0c47dbccba0f844aa949858d6066c58cbeda343d6bc2d3b7e7186ca5f2cd979',
+  'eecd7533108cf61573c83920da5da2102c4c13db2afe9e86fed2425f809413c6',
+  '93935ab1145a10b9438d214aa6b4bb828f0ca74d496997474846ceeae8cb8f21',
+  '6b10098166e96c81c9ca3cc71f82524c026090007aebb6d320bdd54769581223',
+  '3ab7fe76a380936c7538bbffe813aced7e9010436af1953c66760510fa4c5618',
+  '54927ae8ebeea48d3a1c96af1535e6f0c0004eaf032fa315b756d86a9bab5d8b',
+  '63f9e32fd61c1889b5056993a5359dd46b3518e9645f2d4c7918bb8a0eeb4cf6',
+  'a4b40b350cb03b80964fbe400e6f36288529f9fa5fc9215f17705a9de24b0c44',
+  '2c2c1a2cefab4c27a50b7ced3e0a12f5a72a8e435c1d7843fe9fa69505e3467a',
+  'f045ce5fabc2c8319b2c503435138b88d8247a58a04dae02b64532eb982981f9',
+  '8a02541a49b81b957b413dd2b0244a6d7471887c7355968cbf4ca4091817b867',
+  '8df7aec24adff9b7a2547748675ec1afaf0731c81e961d0783cd101b498c367c',
+  '2a356f28ca74747c88eecd16981758a651cbadd167965c93dc5f96ca9ec84278',
+  'a8f56f85181a51e7580c66f26375d01a41c0e42acb4c9db5c80adbf65f321ba7',
+  '61687a633bca14e136d084fc921feabd8acb2f0fa3c1f5c88941ca944bf7eb8d',
+  '6faee6d13a80eb19a8b81138f2b5bf874a4005220573787f14ffef9f18f3fccc',
+  'dfd18b7cf09376f69b7a94dd8a5c55ebdd01d42afc4f04a925a9f9a6f659fc61',
+  'e1aceb0d5f216eeb48bc12493800cfbfb3f172fce4f888d6566e8995582733b2',
+  '29b4d14df1d6d5a45118e7a41412dd399f4d4cf4cde142b0d09eaaf4b07fb532',
+  '166347104d2a1d70aba191af4b8ffb529270762e1f3c54f1334b93d7a1b22103',
+  '928fd6854483401336f9e2eb323e6928e9697374087dad0a5573c49fe16b758b',
+  'ff7c7844868f6a6144add3d0a776ce7761ee5538e6fc9effed2fa34b4c1c2b49',
+  'a95d0b0f0e6d0084364aeffa738025a6705a7911c886d71d12b0a44eb56d1793',
+  'deb70095ea16d64d2a9c87e0b89ecc5aabd35b19bb10e884a161b63406e3f7c0',
+  '78063a337e2fb57acff36f43f87d710b779d06f3340617bc837694eea2b5bf10',
+  '613d316449bad5bb3b6f8ce1193c3b2fbc6409b677366733159e2e02aab3267f',
+  'c093f4fbd1b41a1130b49fb6419f4ec9646fd7d66e1a2e65e3f2f3e7c9366a17',
+  '9b44875a4197b07866cafacbb010c2dc50ee04f8d2244c1b957f590eb6ab1172',
+  '08e7414ce690dcb36da3aeb79e40dbde6e8bae070512dd3501101fbb79da1a7a',
+  '8531c71f9479bfb4903d665412d0b3c4aea26e07b332fd9c589851fa0f6bcd01',
+  '04dcdc0db448db049a7a99d8cb60b8bbdcb328275d9cd6a859abb704dffc8b79',
+  '6beaedd70bfbef359c6a22f6b1d61be2b24e8af3764c34b4cfacdee45c2a383b',
+  'b0ea87bed0c0890f6a3aaeb736e687fef681755dab697e41a17e44ff40eee888',
+  '19d07c890c79e00b8b8234e869bed80a9fdbab26554d0ebd705a00617de5e5af',
+  '86349dcde5cf4c70cee07be2638548ea690a25f38a46b62b199a690eac869f14',
+  'f4772bd2a4a24cf01a2c643097543aa0ed4e28a624cf01cc4ee5ae0af31c3ea7',
+  '61f142fe1e5ffeb1d1f3f53841dc0711b5e6e66d53d22015f1928e7f13379b37',
+  '956bb53d2ecb886226493dd08bb54a6740fd73df9716021bd31113b2fd08b3e2',
+  '3700cf0186a2ba1b318fe869487522143ed4f5febf4630aa0a908390da358172',
+  'b48be97d806b4d1d8a3b75a4c866ddf5d8ba6b8b27ce73d86f33834aa697a68f',
+  'c720c4c0bed0e874165cec393c0834b228a0daba7371d18e9f3b7f681fb791b3',
+  'b849e1edd004f36f1496c69c207ad12fe8c737e129ce14e900a9553f1492efe4',
+  'df7a9230cca0c476b60000911a42752e6f594a6e65d3eae52684a725f8ec1798',
+  'ff99d2adaa986aa42fbeac33a62398d8ac835c27fa65f0dcc69d0686562dc74b',
+  '2b8e66cccb14b28e192ddae73c024211406dcd143d6d70c2aa61484309bcaed0',
+  '0a10f8cff7af9b8cd7abadb86e7734f2450e27beef54bcffe376cdfc1cd8d01a',
+  'c10556568afa822ee14e60f28cd2f96eb3ac830fd742b867bb0b1c5680eaf21e',
+  '189bbcdc6db7232686ac6199adfad8e7eb51396b54d059737b925d1bb5561c86',
+  '0988e7e76072ef52bd1c739a4e5db7983b8b3a9077f0ffd91ef80a4ddf1d5784',
+  'f524777a349d904a7a8d7f4da2cf5bea5556bf152443c8d416f70ed0a4c8a0dc',
+  '7c1064fab77556665854d02d87f43f9bc1cd5156c0771240d6fc7f0b809bb88b',
+  '78a7d7f44c3ce6bb2bba245c1f90bd4070ff619a8f52bfe56c1e0044149b7b31',
+  'a8b18bc2856b28d13fc2bfd4122ab1987c4998257f9606564cd8ba48db40d0a1',
+  '6086af5d8492e7bf98b722969efb3c347f9dd1e03affbf54dcba590fc42fe68f',
+  '66938122e70a4ddddb7183b40ccfc243ce4019fc7fc9a0a66b006687f1507f49',
+  'e8691482bd6fa0f11b68e0e0f6651e3df55bb764998dd4e2cdf3e011d291e717',
+  'c7341801865c4dbeb47f9b1bcbf5263f4a04cb92087d7e1a7b04805cb0512d9e',
+  'ed2828570a39b5568c34bc9a9ceccc11bd62193f791af0e6210ba3c5e069fa93',
+  '361067e0e0f5b5474c0c0249d7d86f652cb421e69fca3d196c9d3de66d1fae4a',
+  '471312bb54772e9fe0e170db85492ec1b39e5e97638ca6b2e1fe34515df0d33c',
+  '6386a7e60009b431f17ec6b8bb96168f6176cc44ab4615918eb787935c29a8ae',
+  '07b55302db3f8b4b8373dbd074964d262eb648676291a923bbf6c111876f4f27',
+  '11c0f36e92243170e699291cd3ae7747d504f68b8a63b9d9e2d710e5fb4aa6ec',
+  'bdd1d9c13bb0be927cb8b660761ce25db9b1d28754c6885c95ad73b73e39da3b',
+  '3cad423cce92841840f97f30d8621b4083599f42edb7f7e967213b86ce36a637',
+  '4a6f56ffc2613b2d2c2bdf13e317e89f3d0d22e4ccd7d2fef7d25ffd41222fbb',
+  '52d47e197c382d7aecd33a499e3d84bfdfcd4e2d383fb36dfba8b8d331dd06ad',
+  '52f7f0ce5f7dbbc59e05555ed2ef696322b43f3ab92065594f5b82310e70f616',
+  '23a5d34dfdcfe3f292e4a5a7509a4d544e9e07b8e9f9719eccba7fc090a021ca',
+  '564ea2c84cbeea6e6f802a21713906bbcbf89665f7fe74f430c02f96bf235df7',
+  '1de825858270167b835a09b66d7dedbd1c3355438092b106caa2c426ce82f1b2',
+  '628c5dfcd3ae042063d870adbe7e89301cfaf71d6fbae38ad5aa122acb09942b',
+  'c87c253582abbb15a3b5a0fde946a3b20a1d8f2879be525c1b60f1dfd5cb8899',
+  'a602d4af946f29f316ec6aecc0517c55f1ab075afddf8e768d0ddc7f0afc8b68',
+  '5195ad10c95255e1d999ed5d64463584d140fece5bc1f59a7bd9be82e1ce1328',
+  '872d3c626b0900b36f319a1f9b5127d6835995c56e380e256a8a083438ef7819',
+  '2ea0d9911ab144ea3d30831b261cd1d347ecca3ed1ecc7a3f2d7100712ba8700',
+  '70bb59225731976517c81b72ea2bbafb1d08bed8e1268f99e4ca8c6757899b17',
+  '7a8e890672f6207eca0160e15c84638286b6c7b867a8269cc84a5044780315f2',
+  '59f03947925807385e1511317ae6610962b5171a5149f7b988c4b7e5c46235c0',
+  '9b3d5faab174df43437b0b6afe594990febfa8e4dd710acea6a7126d55fa9872',
+  '5f98b23d78dc053918089919fa32e05780157705f37811f650e78deb8a8c2565',
+  'fa9716ab7f297a1d8b59ba0c7c95a1df008b8371ff19afe09dfdcc5369fc4f1a',
+  'd18687ef3c3afbc30e5a875404511f712f0ac72dd6389ea24c08cd94ef1b2073',
+  '8df40c210d73a03e31be58f82f56f5746376380b0ca25437c03598efc6cb40f7',
+  '2d860ffe1d951efaa38a740e832c2d9e97eafe84bd9a2679cd40ed5424696677',
+  'f64afe96fb20a8e0fa9a23a7d2d3d6c82f3c9e1a74db46bd03045bb71e50d491',
+  '54c5590d59f87d8310b3287c68d05f9d3af0422bd3e84ca79df99a3210379cdb',
+  'fb896e98fb1dcc4c1ca618d66a7981f25a15ca6c032a3b61b56fb42125183fde',
+  '53f40c09fee0840f865d97bd6a002a8e0f608fd8147e2733013df33f899028d1',
+  '3ddae0bad6bfa7656d7a61d6cd4496c6e5d5d4edb20d22cb5b57775da49062f5',
+  '079a0f824cd0c20d3044c7a8cf9e8eedacdba98ac46f5afb0aef1ceb45875534',
+  '8f80af04c3c81c34979b86011079e65a95c556fb3e2e85e127b1ee881e722f19',
+  '7bca1b2f511d1fe1af030a74e51c5f69ee1c952de092e5140e6a7ae450ae634b',
+  '03f6950068ef4f9b46385646c8cfc86abe96fd3e0f84ec8920704d4ef818498d',
+  'b6a2a7136143173d2d248f321cfda6f98bcd60dcbc37571abc4507aff79efe68',
+  '0c565880d6b0ab36a5531543d9663bc1620ebd9cad6d58f5214f60d80dec1381',
+  'ee8f15943a08e0e1641a23e2d6cbd9d6706842da4c899cbd223657ea418d55e9',
+  '1cb5603a9e195a0eaad08cb3a0d8fe87f98fb702c0ef53d5a6ad0b43dd1857af',
+  '1494f74460dd7292eca740014617f88d48c06a543ce0c5bfe7b5b78a1ad2e39f',
+  '3b9502cdb9946a7c305447f6df38bae53e92c1504e53ed8997d4d536c43f7064',
+  '54272d27a63661f67c7380a107b5d7c674954932daa3e05fe09f9de7974b39ee',
+  '5fc8aa6043fb15ec0e1629e4b0570758536277b511b7dad750bb16d0b3b20442',
+  '5b73e1d6ab0d7570e077a3b0686760f642a0d955d7e73dafeeacab119360fb38',
+  'b8e595042dd6c3b31e5ec6586273339536591d96886a2a29b19344ccc9a0c672',
+  'b0553588b5b0ecbf6a76bc88140b32e80704781d0606d1963185db18c52c213f',
+  '72bf01e5ae51d74461aec7112a55df3d6bcc0ddbeb4da8cd071e5e109b5af5de',
+  'f936c8958fc899d1f917269cc52f3de8e0a8c6272aafc7cec886726084a24add',
+  'b9c681bf3a9771c666fe777610ea17509093485f4d5682e7515cf0b8b9ea195f',
+  '14d37bd88c3e6b181c6d481812e6488786112728454ea1319fb806297a03b966',
+  'ef6c1809eb84f064e1e96bd62dd2ccb1dbb702ccecdd3ce3918631531469caf9',
+  'c6e4a0f61b417b7f4ade099430a03dc1f642664c549fd6d24d2c20912b5c9800',
+  'e030217641fdf1cf029ae11a0dca53eed1d4800c08f6faa7c9f0b2a48cb7742f',
+  'd3723130c258220fb5654487529a62c97a14040dc827db137f8defc4a62a4aa9',
+  'dc68fd91b0883c9ff230acd959bec98d575b413a9dc6a2f90319594b88b1c230',
+  'b1831f779c749b75e6d1b7eb0f33c0f489a217add764d8c6a4d51027c487ac48',
+  '52a67de574e81b2f3da944f06942b651cf8671906ad1cefe9e58d5205d71f176',
+  'fa66d4c52ba0cd2632509341a9fd28cadaf0137c259e246f2ec74884aa41c2e2',
+  'edcf968065bd5bc30a77e224e6e33d32f3041af7d2a6ca5bbb6795f0019512f8',
+  '78160b5ed63e054f38b45deae1a48b423c9167f208b690b639692a08f4b0d0d4',
+  'dcf886e6c969df4c9d2fa3badb2012edcc34db277b3bd22d94bcb0ebcfa065e8',
+  'ac8ba2de34fdd69676edfb006749927054442c2cab53a6787567723f93049635',
+  '7a1cef4df24621706a473bf07309139c41f2a4784f64c7f2397406855b8bdcc8',
+  '1ac0d896210f9a520f0c1af4ca01321eca74b103b2516c5ca9de419fdd269caf',
+  '05eb5270e0be3c26da214bf04d64c42686a7942d472f54d31af645a4e144945a',
+  'a78ca9c54a58b8655f83de931d9ae60a15414e72149036c16a841506099e3fee',
+  'cef890c0acc16200cedcc7c5f26e0d3a9e2f239840524c54c7606de4d17f7181',
+  '19e6d3bbeaa65521f72e6b8508ccc17475d0e43d02a902e3fef8712861918470',
+  '4763f6b68fa8c3386e5d5d5b250dcfa5140734536c36a6f4074fdbf4bed1cc95',
+  'b6b17a5f355ae8507c81e77e5eacdb976054ec0e3b6af6b978b45123983c9481',
+  '35e993428df77ae265d052d409352901dc29eeb72ecea1beda15950367270b32',
+  '08cadf31d02d33364ccbdfd89003d8164102d3d23709e28a8fbaf3086a387f24',
+  '39010b1d3da6582c81d68e1a5d1f9d2b7d254e8ab841debd52e34f24ea4b4b7c',
+  '2fc7ec73314c8f7536814cdb0a3e0492f2516752cc30df6e4500c665007216a4',
+  '97a991dcc7bc723f68b78f3eb35bd3e61a8d7f265f4019c9cce3d8a5ee8fe779',
+  '7bde90b6f6420ea6915f27ad1ece38ee9316ca7746863d97609174f1ec1e17ed',
+  'd9f823b4d9fa9cdc8cc4df61cca8db4b498379adc5ed49fe811afed7a53cc575',
+  '10d828ee7a348112742f818d91cb520189473f8e398f8ef428d4813395d93e2f',
+  'c0ac8f2df596ad2596049bf10e93d331e88f3ec46bf656a6376bbbcb2a6ba154',
+  '9635e97a68b2c2499c520ca22c4cd6c1fcc0ad5bbe91eefedecd3b3b96b76b72',
+  '9bbb6f0ae86912ae6fe6961efd4d2a60c32d3704da964a49d4194522dcfb2cda',
+  '15ca6260aa0a6e0a3e6d8cb545a1d5b49ee7ad39832c322fdd01f206295999df',
+  '058df88db699b4c885fc14c1504bed0400921f741bae14eb314c13e552461a6a',
+  'e2f78526d8bee313633ca25b0cbf701f9d18ed928573ea28520bff1a7f7e6f56',
+  '71056bc2cf23e0ae6a51c39c858c5a97457e7f292e06af40750a16e6a7b91a89',
+  'c38baeb32832bc83df4d2cae59dbbb70467591b33b08b01b0fed0c3e5cb6d711',
+  '345076750b430789845f5fd4eeb9842bfadaa5116db4981f657c324e5171446d',
+  '32e39d3df87b44bd15982190689052d1ea4bfbdf76ef2e940569bb9f952a23f1',
+  '342b9e7928b85b2712909cb7ccc9a9230d72253f9a0ae77ae940eb1a54eff0a6',
+  '5d97ffbc36dec1681f07e105f63c081ad38ccc41b55e757b4dd4adac3512e051',
+  '0c667ee95cf0fe13c17340ca22268ce17520111b4093e691315a65b59ede462b',
+  '16238e3cf9fb266b5aa9771fbf925c305356667a7856d32f6d61ac96f944246e',
+  '884076820e9dc05824578baa24e9a48390d22407ac81833bc3ed0cdcfd715ccf',
+  '7db5501e531ed8ab8db655c6c7afd402e775d994433934e4100a3387cf8cad18',
+  '7cc82ae8318aca39a453df3221de9dc93c25f410e46a369fab3a7007dcdda9cf',
+  'e959754ec97c94530deeb1968d1d192b4975d457eddca56f234c000b06546c02',
+  '66034aa2ed61c48d8c80f7c161bd86d794795acdc917dcf6d48434572a4363f0',
+  '975ee3a8774441d192e74f48aed74e56d42609ffebf086917fa84f779cf50734',
+  '6c5a2f787b22881b22afad0b8248ac304c75e02eef6b743978ed8352cd648d6d',
+  '300d101ee661bdac3e333e434a20fcc9890e3d2e35331bde2d093ae21caa87e3',
+  'c7e8e6b894f28559648c56246deffdf7865358144726c757387b8bc78f202f80',
+  'a1c7ac5931c61270f86e111122f5fdfe934ba4a75aa7b95484f158e497227e31',
+  'f802236a5be46066dbf3acd97486e59b1b71ea7994479c32fb9b37a9e79ef9ff',
+  'ef2f6735d893d9e671b8dda37fb1016bd8f20176ab9aeeb43941767184a7e10f',
+  '5d557cf0bbae2b330b2f478e4cf6ed044e161138895a931b3ca8d034469eb53b',
+  '9c0afdff6f01fb1641fb39b844754665f198ff99cf2ec56b065f11b8fda8ebc2',
+  '3d7af5c95dbaf5575f0c952c4e6a529d0fe2ecff807899c884d532c1481bbba6',
+  '295f11d7109dccf97efef65b090b95da89698aa6a60595538355ff46c938a383',
+  'e4e1b92be648684b1bc291c98c06e343ab1ffa024906b6e5c269b1fac19ec2b4',
+  '6395d0fe301d2bec96308b5f68feca6e1d86e6c261df993feac7d93411e8e6dc',
+  'f25a32b279139c6e8caf6a8a00825fc5dacfbb0f24a4c7c10c348f8c22291109',
+  '424599a266e7cdb6795576d26f28fb299c23c027682f6ca532f0a001a99341e8',
+  '87cf3bb6f195c5fc063770f641c24c4506f718213674535f509d7683a81fc990',
+  '9a27759402ce85440d4366186eb05bbabd848b09bbfcc79d6917f7a7a7296893',
+  '95860169e859334501137509faa652c3da68c97b0cc77afd6b698633ce84d4b1',
+  '71b721ecf52ae4ea992e8e0bc735c2d0412879dbc306fd5fad14c2ca7bf961bf',
+  'c79c2c9212f15772192eb8cb5e1740fbf1692ab1b4de935ceeb3c9f0bd71dc54',
+  '2b5204a06977ace9400a1b2a5e215c645ddf43450b2a084b1e47f3f9353c8495',
+  '277c667666937b61c3b5eeb15413047062d33b3671e9508d11778283ed69467e',
+  '41e58fcab0c373eff23e15a433aab83a18377a8aa59b0c1c44308eba75b31772',
+  '1d7512c445a3f6dd12f80446f7d08cc9c2912979a0112569d9bf841c211d9462',
+  '67b8ac7af7dc4bd3a447b8a584a8ea8983fefe651ffc7387a0ceb9d6d5180437',
+  'df416445febf1e003fa8e1d76ad4b17680597c17bbb9dd0d7774c50b233cbb3f',
+  '358bf1b2dd2ba1d79d5685ac321e9c6d65ae9f76aeee3578a70c46775207db68',
+  '61ccb304a386a4752ff5d3ee366d271c435349fd4f5249d129cce2f734e49907',
+  'fc9421dfd215ec86c2864bb9aa697d8304fe1b4094bc3aca4cfffd41e8c81013',
+  '52293045e843c8bc778560224d624ee359cc2288ab1e79e1bc39094f64afb96a',
+  '46b4015b2e71718ca22b6a214ff6b9b361dcba4b6f40d437e0849e82a954fe95',
+  '14bc340807223e3f6367a4c2f0a9cb3e385a6d828ffe80660d1c400951e8ae25',
+  '26e45e13fa8e8ca1e1cc752d1cd30161aad7b41c62bdfda11972746e27cea9d9',
+  '1c1b353e8fcc4b71d2b6c899214adb623b12e57fa3c683620f5f0b2b0faa464e',
+  'bb87c5256cec213e33e1babb1bfceea198e3f8e3bcf46e12adacefba55b2afd3',
+  'abc82e7d383dab2532fe2f204a41607d3d3a7c7f1099e8195f7437cc918aea25',
+  'a111fd3d6ffc5f5c97324de9fead83b09379d6fd5b38b4420e0d67d7a130afa4',
+  '43477d31aa287790a477db17338f0721efcd6df1ed2597cb2a245feae8968889',
+  '77606197ff339336fdf971232e73f84fbdfeb08599135b0b08e60b047136af14',
+  '87b11fceb55d3ba2e8f3585ceb8b78f60538dca5b7a9874af6a90fec8d1a3ab6'
+]);
+
+async function hashCode(str) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(str.trim().toLowerCase());
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function getSavedCode() {
+  try { return localStorage.getItem('stt-code'); } catch(e) { return null; }
+}
+
+function saveCode(code) {
+  try { localStorage.setItem('stt-code', code.trim().toLowerCase()); } catch(e) {}
+}
+
+async function validateCode(code) {
+  if (!code || !code.trim()) return false;
+  const h = await hashCode(code);
+  return VALID_HASHES.has(h);
+}
+
+async function checkAccess() {
+  // 1. Check URL ?code=xxx
+  const params = new URLSearchParams(window.location.search);
+  const urlCode = params.get('code');
+  if (urlCode) {
+    const valid = await validateCode(urlCode);
+    if (valid) {
+      saveCode(urlCode);
+      showLanding();
+      if (window.history.replaceState) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      return;
+    }
+  }
+
+  // 2. Check localStorage
+  const saved = getSavedCode();
+  if (saved) {
+    const valid = await validateCode(saved);
+    if (valid) {
+      showLanding();
+      return;
+    }
+  }
+
+  // 3. Show code gate
+  showCodeGate();
+  if (urlCode) {
+    document.getElementById('code-error').textContent = '访问码无效，请检查后重试';
+    document.getElementById('code-input').classList.add('error');
+    document.getElementById('code-input').value = urlCode;
+  }
+}
+
+async function submitCode() {
+  const input = document.getElementById('code-input');
+  const errorEl = document.getElementById('code-error');
+  const code = input.value.trim();
+
+  if (!code) {
+    errorEl.textContent = '请输入访问码';
+    input.classList.add('error');
+    return;
+  }
+
+  const valid = await validateCode(code);
+  if (valid) {
+    errorEl.textContent = '';
+    input.classList.remove('error');
+    saveCode(code);
+    showLanding();
+  } else {
+    errorEl.textContent = '访问码无效，请检查后重试';
+    input.classList.add('error');
+    input.select();
+  }
+}
+
+// ==================== SCREEN MANAGEMENT ====================
+
+let currentScreen = 'codegate';
+
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showCodeGate() {
+  currentScreen = 'codegate';
+  switchScreen('scr-codegate');
+  document.getElementById('progressWrap').style.display = 'none';
+  setTimeout(() => {
+    const inp = document.getElementById('code-input');
+    if (inp) inp.focus();
+  }, 100);
+}
+
+function showLanding() {
+  currentScreen = 'landing';
+  switchScreen('scr-landing');
+  document.getElementById('progressWrap').style.display = 'none';
+  // Check for saved progress
+  if (hasSavedProgress()) {
+    document.getElementById('resumePrompt').style.display = 'block';
+  }
+}
+
+function goToQuestions() {
+  currentScreen = 'questions';
+  switchScreen('screen-q');
+  document.getElementById('progressWrap').style.display = 'block';
+}
+
+function goToReport() {
+  currentScreen = 'report';
+  switchScreen('screen-r');
+  document.getElementById('progressWrap').style.display = 'block';
+}
+
+// ==================== PROGRESS PERSISTENCE ====================
+
+function saveProgress() {
+  try {
+    const data = { answers, currentQ };
+    localStorage.setItem('stt-answers', JSON.stringify(data));
+  } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem('stt-answers');
+    if (raw) {
+      const data = JSON.parse(raw);
+      return data;
+    }
+  } catch(e) {}
+  return null;
+}
+
+function hasSavedProgress() {
+  const data = loadProgress();
+  return data && Object.keys(data.answers || {}).length > 0;
+}
+
+function clearProgress() {
+  try { localStorage.removeItem('stt-answers'); } catch(e) {}
+}
+
+// ==================== RESUME HANDLERS ====================
+
+function resumeTest() {
+  const data = loadProgress();
+  if (data) {
+    answers = data.answers || {};
+    currentQ = data.currentQ || 0;
+  }
+  document.getElementById('resumePrompt').style.display = 'none';
+  goToQuestions();
+  renderQuestion();
+}
+
+function startFresh() {
+  clearProgress();
+  document.getElementById('resumePrompt').style.display = 'none';
+  resetAllState();
+  goToQuestions();
+  renderQuestion();
+}
+
+// ==================== QUESTION BANK ====================
+const questions = [
+  // ---- SECTION 1: 兴趣倾向 (Likert, 12 items) ----
+  { section:'兴趣倾向', type:'likert', q:'拆解或修理一个坏掉的东西（比如玩具、小家电、自行车）', hint:'根据你的真实感受选择，不是"应该"喜欢', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'阅读科学类的内容——天文、生物、化学、心理学都可以', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'画画、设计、拍照、做手工、写东西——用某种方式创作出作品', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'帮助同学理解一道题，或者听朋友倾诉并给出建议', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'组织一次活动——比如班级聚会、小组项目、一次出游', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'整理东西——把乱的书架、文件夹、数据弄得井井有条', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'在户外动手做事——种东西、搭东西、运动训练', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'一个人深入研究一个问题，直到完全搞懂', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'用音乐、文字、视觉表达自己的想法和情绪', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'在团队中支持别人、调解矛盾、让大家合作得更好', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'在一个项目或比赛中带领团队，推动事情往前', hint:'', id:'riasec' },
+  { section:'兴趣倾向', type:'likert', q:'按流程和规则做事——比如记账、整理数据、制定计划表', hint:'', id:'riasec' },
+
+  // ---- SECTION 2: 二选一 (8 forced-choice pairs) ----
+  { section:'二选一', type:'pair', q:'下面每组有两件事，你更享受哪一种？', hint:'凭第一反应选，不用纠结', pair:['动手做一个东西出来','分析一个问题是怎么运作的'], id:'pair' },
+  { section:'二选一', type:'pair', q:'', hint:'', pair:['帮助一个人解决他的困难','说服一群人接受一个新想法'], id:'pair' },
+  { section:'二选一', type:'pair', q:'', hint:'', pair:['在户外动手做事','在室内研究和思考'], id:'pair' },
+  { section:'二选一', type:'pair', q:'', hint:'', pair:['创作一个属于自己的作品','把混乱的信息整理成清晰的系统'], id:'pair' },
+  { section:'二选一', type:'pair', q:'', hint:'', pair:['带领团队完成一个挑战','安静地研究自己感兴趣的课题'], id:'pair' },
+  { section:'二选一', type:'pair', q:'', hint:'', pair:['和别人一起合作完成一件事','独立完成一件需要深度思考的事'], id:'pair' },
+  { section:'二选一', type:'pair', q:'', hint:'', pair:['做一件立即可见成果的事','规划一个需要长期坚持的项目'], id:'pair' },
+  { section:'二选一', type:'pair', q:'', hint:'', pair:['学习自然和物理世界的规律','理解人的心理和行为的规律'], id:'pair' },
+
+  // ---- SECTION 3: 能力信号 (6 items, Likert) ----
+  { section:'能力信号', type:'likert-agree', q:'和同龄人相比，我学新东西比较快——尤其是自己感兴趣的领域', hint:'1=完全不像我  5=非常像我', id:'ability' },
+  { section:'能力信号', type:'likert-agree', q:'别人经常因为某类事情来找我帮忙', hint:'', id:'ability' },
+  { section:'能力信号', type:'likert-agree', q:'我对数字、数据、规律有一种自然的敏感', hint:'', id:'ability' },
+  { section:'能力信号', type:'likert-agree', q:'我善于用语言或文字让别人理解一个复杂的想法', hint:'', id:'ability' },
+  { section:'能力信号', type:'likert-agree', q:'我动手能力比较强——修理、搭建、操作工具这类事难不倒我', hint:'', id:'ability' },
+  { section:'能力信号', type:'likert-agree', q:'在混乱的情况下，我能快速看出该从哪里下手整理', hint:'', id:'ability' },
+
+  // ---- SECTION 4: 性格快照 (10 items, Big Five mini) ----
+  { section:'性格快照', type:'likert-agree', q:'聚会或集体活动中，我通常是主动跟人说话的那一个', hint:'1=完全不像我  5=非常像我', id:'bf_e' },
+  { section:'性格快照', type:'likert-agree', q:'我对新事物充满好奇——新音乐、新地方、新想法都让我兴奋', hint:'', id:'bf_o' },
+  { section:'性格快照', type:'likert-agree', q:'我答应的事一定会做到，哪怕没有人监督', hint:'', id:'bf_c' },
+  { section:'性格快照', type:'likert-agree', q:'我很容易感受到别人的情绪——别人不开心我经常第一个察觉', hint:'', id:'bf_a' },
+  { section:'性格快照', type:'likert-agree', q:'我比别人更容易紧张、担心、或者想太多', hint:'', id:'bf_n' },
+  { section:'性格快照', type:'likert-agree', q:'很多事情我觉得自己一个人做比一群人一起做更舒服', hint:'(反向计分)', id:'bf_e_rev' },
+  { section:'性格快照', type:'likert-agree', q:'我对变化适应得比较慢——突然改计划会让我不太舒服', hint:'(反向计分)', id:'bf_o_rev' },
+  { section:'性格快照', type:'likert-agree', q:'我有时候因为太投入手头的事而忘记整理或迟到', hint:'(反向计分)', id:'bf_c_rev' },
+  { section:'性格快照', type:'likert-agree', q:'别人说我有时候太直接了——我不太会说软话', hint:'(反向计分)', id:'bf_a_rev' },
+  { section:'性格快照', type:'likert-agree', q:'大多数时候我心态比较稳，不太容易焦虑', hint:'(反向计分)', id:'bf_n_rev' },
+
+  // ---- SECTION 5: 价值观与动力 (6 items, radio/select) ----
+  { section:'价值观', type:'radio', q:'如果一定要选一个，你觉得最有成就感的是？', hint:'', options:['完全靠自己做出一个东西','攻克了一个我以为自己搞不定的难题','帮一个人真正改变了ta的处境','带领一个团队完成了一件大事'], id:'value_main' },
+  { section:'价值观', type:'radio', q:'十年后的某一天，你下班了。你觉得"今天过得不错"，最可能是因为？', hint:'', options:['我今天完全按自己的节奏来的','我做成了一件很难的事','和团队一起搞定了大项目','我帮助了一个具体的人'], id:'value_eod' },
+  { section:'价值观', type:'radio', q:'做下面哪件事最让你觉得"时间一下就过去了"？', hint:'', options:['研究一个我一直想搞懂的问题','从头到尾自己动手做件东西','拍一组照片、写一篇文章、录一段视频','和一帮朋友一起策划一次有意思的活动'], id:'value_flow' },
+  { section:'价值观', type:'radio', q:'别人感谢你的时候，最常是因为你做了什么？', hint:'', options:['帮ta解决了一个具体问题','听ta倾诉、给了ta建议或安慰','帮ta整理/规划/安排了一件事','和ta一起完成了一件需要合作的事'], id:'value_thanks' },
+
+  // ---- SECTION 6: 成长心态 (4 items) ----
+  { section:'成长心态', type:'likert-agree', q:'我觉得一个人天生的聪明程度，比他后天多努力更重要', hint:'(反向计分)', id:'mindset_fixed' },
+  { section:'成长心态', type:'likert-agree', q:'遇到失败时，我更倾向觉得"这次方法不对"而不是"我不行"', hint:'', id:'mindset_growth' },
+  { section:'成长心态', type:'likert-agree', q:'面对我没做过的事，我第一反应是兴奋多过害怕', hint:'', id:'mindset_challenge' },
+  { section:'成长心态', type:'likert-agree', q:'我不喜欢做那些我可能会失败的事', hint:'(反向计分)', id:'mindset_avoid' },
+
+  // ---- SECTION 7: 学科倾向 (5 items) ----
+  { section:'学科倾向', type:'radio', q:'以下哪种课你最不容易走神？', hint:'不一定是考最好的，就是最能听进去的', options:['数学、物理、化学类','语文、历史、政治类','生物、地理、心理类','音乐、美术、体育、劳技类','信息技术、通用技术、编程类'], id:'subj_1' },
+  { section:'学科倾向', type:'radio', q:'如果能自选一个课题独立研究一学期，你会选？', hint:'', options:['研究一个科学问题（比如：为什么人会做梦？）','做一个创意作品（比如：拍一部短片、写一本小说）','解决一个现实问题（比如：学校垃圾分类怎么改进）','做一次社会调查（比如：中学生的压力来源是什么）'], id:'subj_2' },
+  { section:'学科倾向', type:'radio', q:'做作业时，哪种类型的题让你最舒服？', hint:'', options:['有标准答案、逻辑清晰的题','开放性的、可以自由发挥的题','需要动手操作和实践的题','需要小组讨论和合作的题'], id:'subj_3' },
+  { section:'学科倾向', type:'radio', q:'你觉得学习最大的动力来自？', hint:'', options:['这个科目本身的内容就是有意思','我擅长这个，能拿到好成绩让我有成就感','教这科的老师特别好，我不想让ta失望','学这个跟我以后想做的事有关系'], id:'subj_4' },
+  { section:'学科倾向', type:'radio', q:'如果有额外时间，你最想学一门什么课外技能？', hint:'', options:['编程 / 数据分析','画画 / 乐器 / 视频剪辑','演讲 / 辩论 / 领导力','心理 / 哲学 / 社会学','运动 / 手工 / 机械'], id:'subj_5' },
+];
+
+// ==================== STATE ====================
+let currentQ = 0;
+let answers = {};  // { qIndex: value }
+const TOTAL = questions.length;
+
+// ==================== START ====================
+function startAssessment() {
+  resetAllState();
+  goToQuestions();
+  renderQuestion();
+}
+
+function resetAllState() {
+  currentQ = 0;
+  answers = {};
+  clearProgress();
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressText').textContent = '0 / ' + TOTAL;
+  document.getElementById('screen-q').classList.remove('active');
+  document.getElementById('screen-r').classList.remove('active');
+  document.getElementById('screen-r').innerHTML = '';
+}
+
+function confirmRestart() {
+  const hasAnswers = Object.keys(answers).length > 0;
+  if (hasAnswers && !confirm('确定要重新开始吗？当前所有答题记录将被清除。')) return;
+  document.getElementById('screen-q').classList.remove('active');
+  document.getElementById('screen-r').classList.remove('active');
+  document.getElementById('screen-r').innerHTML = '';
+  resetAllState();
+  currentScreen = 'landing';
+  switchScreen('scr-landing');
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('resumePrompt').style.display = 'none';
+}
+
+function retakeFromReport() {
+  if (!confirm('确定要重新测试吗？当前报告不会被保存。')) return;
+  resetAllState();
+  currentScreen = 'landing';
+  switchScreen('scr-landing');
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('resumePrompt').style.display = 'none';
+}
+
+// ==================== RENDER QUESTION ====================
+function renderQuestion() {
+  const q = questions[currentQ];
+  const screen = document.getElementById('screen-q');
+  screen.classList.add('active');
+
+  const pct = Math.round((currentQ / TOTAL) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = (currentQ + 1) + ' / ' + TOTAL;
+
+  let html = '<div class="q-card">';
+  html += '<div class="q-label">' + q.section + '</div>';
+  html += '<div class="q-title">' + q.q + '</div>';
+  if (q.hint) html += '<div class="q-hint">' + q.hint + '</div>';
+
+  const saved = answers[currentQ];
+
+  if (q.type === 'likert') {
+    const emojis = ['😕','🙁','😐','🙂','😊'];
+    const labels = ['完全不喜欢','不太喜欢','一般','比较喜欢','非常喜欢'];
+    html += '<div class="likert" id="likert-group">';
+    for (let i = 1; i <= 5; i++) {
+      html += '<div class="likert-btn' + (saved === i ? ' selected' : '') + '" data-v="' + i + '" onclick="selectLikert(this,' + i + ')"><span class="emoji">' + emojis[i-1] + '</span>' + i + '</div>';
+    }
+    html += '</div>';
+    html += '<div class="likert-labels"><span>完全不喜欢</span><span>不太喜欢</span><span>一般</span><span>比较喜欢</span><span>非常喜欢</span></div>';
+  }
+
+  if (q.type === 'likert-agree') {
+    const labels2 = ['完全不像我','不太像我','一般','有一点像我','非常像我'];
+    html += '<div class="likert" id="likert-group">';
+    for (let i = 1; i <= 5; i++) {
+      html += '<div class="likert-btn' + (saved === i ? ' selected' : '') + '" data-v="' + i + '" onclick="selectLikert(this,' + i + ')">' + i + '</div>';
+    }
+    html += '</div>';
+    html += '<div class="likert-labels"><span>完全不像我</span><span>不太像我</span><span>一般</span><span>有一点像我</span><span>非常像我</span></div>';
+  }
+
+  if (q.type === 'pair') {
+    html += '<div class="pair-row">';
+    html += '<div class="pair-option' + (saved === 0 ? ' selected' : '') + '" onclick="selectPair(this,0)">' + q.pair[0] + '</div>';
+    html += '<div class="pair-option' + (saved === 1 ? ' selected' : '') + '" onclick="selectPair(this,1)">' + q.pair[1] + '</div>';
+    html += '</div>';
+  }
+
+  if (q.type === 'radio') {
+    html += '<div class="radio-group">';
+    for (let i = 0; i < q.options.length; i++) {
+      html += '<div class="radio-item' + (saved === i ? ' selected' : '') + '" onclick="selectRadio(this,' + i + ')">' + q.options[i] + '</div>';
+    }
+    html += '</div>';
+  }
+
+  html += '<div class="error-msg" id="errorMsg">请选择一个选项后再继续</div>';
+
+  html += '<div class="q-nav">';
+  if (currentQ > 0) {
+    html += '<button class="btn btn-secondary" onclick="prevQ()">← 上一题</button>';
+  } else {
+    html += '<div></div>';
+  }
+  html += '<div style="display:flex;align-items:center;gap:20px;">';
+  html += '<button class="restart-link" onclick="confirmRestart()">重新开始</button>';
+  html += '<button class="btn btn-primary" onclick="nextQ()">下一题 →</button>';
+  html += '</div>';
+  html += '</div>';
+
+  html += '</div>';
+  screen.innerHTML = html;
+  screen.scrollIntoView({ behavior:'smooth', block:'start' });
+  saveProgress();
+}
+
+// ==================== SELECTION HANDLERS ====================
+function selectLikert(el, v) {
+  document.querySelectorAll('#likert-group .likert-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[currentQ] = v;
+  document.getElementById('errorMsg').style.display = 'none';
+  saveProgress();
+}
+function selectPair(el, v) {
+  el.parentElement.querySelectorAll('.pair-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[currentQ] = v;
+  document.getElementById('errorMsg').style.display = 'none';
+  saveProgress();
+}
+function selectRadio(el, v) {
+  el.parentElement.querySelectorAll('.radio-item').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[currentQ] = v;
+  document.getElementById('errorMsg').style.display = 'none';
+  saveProgress();
+}
+
+// ==================== NAVIGATION ====================
+function prevQ() {
+  if (currentQ > 0) {
+    currentQ--;
+    document.getElementById('screen-q').classList.remove('active');
+    setTimeout(() => { document.getElementById('screen-q').classList.add('active'); renderQuestion(); }, 50);
+  }
+}
+
+function nextQ() {
+  if (answers[currentQ] === undefined) {
+    document.getElementById('errorMsg').style.display = 'block';
+    return;
+  }
+  if (currentQ < TOTAL - 1) {
+    currentQ++;
+    document.getElementById('screen-q').classList.remove('active');
+    setTimeout(() => { document.getElementById('screen-q').classList.add('active'); renderQuestion(); }, 50);
+  } else {
+    generateReport();
+  }
+}
+
+// ==================== KEYBOARD SUPPORT ====================
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && currentScreen === 'codegate') {
+    e.preventDefault();
+    submitCode();
+    return;
+  }
+  if (currentScreen !== 'questions') return;
+  const q = questions[currentQ];
+  if (e.key >= '1' && e.key <= '5' && (q.type === 'likert' || q.type === 'likert-agree')) {
+    const el = document.querySelector('.likert-btn[data-v="' + e.key + '"]');
+    if (el) selectLikert(el, parseInt(e.key));
+  }
+  if ((e.key === 'Enter' || e.key === 'ArrowRight') && answers[currentQ] !== undefined) {
+    e.preventDefault();
+    nextQ();
+  }
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    prevQ();
+  }
+});
+
+// ==================== REPORT GENERATION ====================
+function generateReport() {
+  // --- 1. RIASEC Scoring ---
+  // Likert items mapping: each of the 12 items maps to one or more RIASEC types
+  const riasecMap = [
+    [1,0,0,0,0,0], // R: 拆解修理
+    [0,1,0,0,0,0], // I: 阅读科学
+    [0,0,1,0,0,0], // A: 创作作品
+    [0,0,0,1,0,0], // S: 帮助同学
+    [0,0,0,0,1,0], // E: 组织活动
+    [0,0,0,0,0,1], // C: 整理东西
+    [1,0,0,0,0,0], // R: 户外动手
+    [0,1,0,0,0,0], // I: 深入研究
+    [0,0,1,0,0,0], // A: 音乐文字表达
+    [0,0,0,1,0,0], // S: 团队支持
+    [0,0,0,0,1,0], // E: 带领团队
+    [0,0,0,0,0,1], // C: 按流程规则
+  ];
+  // Pair items mapping
+  const pairMap = [
+    [1,0,0,0,0,0, 0,1,0,0,0,0], // R动手 vs I分析 → R or I
+    [0,0,0,1,0,0, 0,0,0,0,1,0], // S帮助 vs E说服 → S or E
+    [1,0,0,0,0,0, 0,1,0,0,0,0], // R户外 vs I研究 → R or I
+    [0,0,1,0,0,0, 0,0,0,0,0,1], // A创作 vs C整理 → A or C
+    [0,0,0,0,1,0, 0,1,0,0,0,0], // E带领 vs I研究 → E or I
+    [0,0,0,1,0,0, 0,1,0,0,0,0], // S合作 vs I独立 → S or I
+    [1,0,0,0,0,0, 0,0,0,0,0,1], // R立即成果 vs C长期规划 → R or C
+    [0,1,0,0,0,0, 0,0,0,1,0,0], // I自然规律 vs S人的心理 → I or S
+  ];
+
+  let riasec = [0,0,0,0,0,0]; // R,I,A,S,E,C
+
+  // Score Likert items (q 0-11)
+  for (let i = 0; i < 12; i++) {
+    const v = answers[i] || 3;
+    for (let j = 0; j < 6; j++) {
+      riasec[j] += riasecMap[i][j] * v;
+    }
+  }
+
+  // Score pair items (q 12-19)
+  for (let i = 0; i < 8; i++) {
+    const qi = 12 + i;
+    const choice = answers[qi];
+    if (choice === 0) {
+      for (let j = 0; j < 6; j++) riasec[j] += pairMap[i][j] * 4;
+    } else if (choice === 1) {
+      for (let j = 0; j < 6; j++) riasec[j] += pairMap[i][j+6] * 4;
+    }
+    // if unanswered, skip
+  }
+
+  // Normalize to 0-100
+  const labels = ['R','I','A','S','E','C'];
+  const typeNames = {
+    'R':'实做型 Realistic','I':'研究型 Investigative','A':'艺术型 Artistic',
+    'S':'社会型 Social','E':'企业型 Enterprising','C':'常规型 Conventional'
+  };
+  const typeDescs = {
+    'R':'你喜欢动手操作、使用工具、在户外工作、看到实实在在的成果。你可能在实验室、工作坊、运动场、户外环境中找到最好的状态。',
+    'I':'你喜欢分析问题、研究规律、搞清楚"为什么"。你对科学、数学、心理学等需要深度思考的领域有天然的好奇心。',
+    'A':'你喜欢创造、表达、做不一样的事。文字、视觉、音乐、设计——任何让你"留下自己印记"的活动都能让你沉浸。',
+    'S':'你喜欢帮助别人、教导、倾听、支持。你对人的情绪和需求敏感，在团队中经常扮演连接者和支持者的角色。',
+    'E':'你喜欢带领、说服、发起、影响。你有把事情往前推的能量，享受设定目标并带动大家一起实现的成就感。',
+    'C':'你喜欢整理、规划、优化流程、让事情井井有条。你在有序的环境中工作效率最高，对细节和规范有天然的尊重。'
+  };
+
+  let maxScore = Math.max(...riasec, 1);
+  let riasecNorm = riasec.map(s => Math.round(s / maxScore * 100));
+
+  // Sort and get Holland Code
+  let ranked = labels.map((l,i) => ({l, s:riasecNorm[i], i})).sort((a,b) => b.s - a.s);
+  let hollandCode = ranked[0].l + ranked[1].l + ranked[2].l;
+
+  // People vs Things, Data vs Ideas
+  let peopleScore = riasecNorm[3] + riasecNorm[4]; // S + E
+  let thingsScore = riasecNorm[0] + riasecNorm[1]; // R + I
+  let dataScore = riasecNorm[5] + riasecNorm[1];   // C + I
+  let ideasScore = riasecNorm[2] + riasecNorm[4];   // A + E
+  let ptScore = peopleScore - thingsScore; // positive = People
+  let diScore = ideasScore - dataScore;    // positive = Ideas
+
+  // --- 2. Big Five ---
+  // q 26-35, 10 items, 2 per dimension
+  // E: 26(+), 31(rev); O: 27(+), 32(rev); C: 28(+), 33(rev); A: 29(+), 34(rev); N: 30(+), 35(rev)
+  const bfItems = [
+    {dim:'外向性 E', qi:26, rev:false}, {dim:'开放性 O', qi:27, rev:false},
+    {dim:'尽责性 C', qi:28, rev:false}, {dim:'宜人性 A', qi:29, rev:false},
+    {dim:'神经质 N', qi:30, rev:false},
+    {dim:'外向性 E', qi:31, rev:true},  {dim:'开放性 O', qi:32, rev:true},
+    {dim:'尽责性 C', qi:33, rev:true},  {dim:'宜人性 A', qi:34, rev:true},
+    {dim:'神经质 N', qi:35, rev:true},
+  ];
+
+  let bfScores = {E:0,O:0,C:0,A:0,N:0,count:{E:0,O:0,C:0,A:0,N:0}};
+  bfItems.forEach(item => {
+    let raw = answers[item.qi] || 3;
+    let v = item.rev ? (6 - raw) : raw;
+    bfScores[item.dim[0]] += v;
+    bfScores.count[item.dim[0]]++;
+  });
+  for (let d of ['E','O','C','A','N']) {
+    bfScores[d] = Math.round(bfScores[d] / bfScores.count[d] * 20); // Scale to 0-100
+  }
+
+  const bfNames = {E:'外向性', O:'开放性', C:'尽责性', A:'宜人性', N:'情绪稳定性'};
+  const bfHigh = {
+    'E':'你偏向从社交中获取能量。你在群体中比较活跃，喜欢和人交流，想到什么就说什么。你在需要沟通和协作的场景中往往表现突出。',
+    'O':'你对新事物持开放态度。你好奇心强，愿意尝试不同的体验，对艺术、创意、抽象概念有天然的亲近感。你不太容易被"惯例"限制住。',
+    'C':'你有较强的自控力和条理性。答应的事会做到，做事有计划，追求把事情做得可靠。你在需要纪律和长期坚持的领域有优势。',
+    'A':'你善于感知他人的情绪和需求，在团队中倾向于配合和协调。你对人际关系敏感，容易获得信任，在需要同理心的场景中表现自然。',
+    'N':'你对环境变化和环境中的情绪信号比较敏感。这种敏感度如果被善用，可以在创意、审美、风险预判等方面转化为优势——但需要注意调节，避免过度内耗。'
+  };
+  const bfLow = {
+    'E':'你偏向从独处中获取能量。你不一定社恐，但社交对你来说是消耗而不是充电。你倾向于深思熟虑后再表达，这种特质在一些需要深度思考的领域是巨大的优势。',
+    'O':'你偏好熟悉和有结构的环境。你喜欢把事情做得踏实可靠，不喜欢频繁变动。你在需要稳定、精确、持续投入的领域往往表现优秀。',
+    'C':'你偏向灵活和随性。你不喜欢被死板的计划约束，更擅长即兴应对。你的优势在于适应力和在不确定中保持行动力。',
+    'A':'你比较直接和独立。你不喜欢拐弯抹角，在需要坚持立场、做出艰难决定的场景中有优势。你重视效率和结果，不太容易被情绪裹挟。',
+    'N':'你情绪比较稳定，不容易被压力和不确定性影响。你是团队在关键时刻的稳定器。在高压环境中，你的冷静是稀缺资源。'
+  };
+
+  // --- 3. VIA Strengths (mapped from RIASEC + Big Five + mindset) ---
+  let strengths = [];
+
+  // Derive from RIASEC
+  if (riasecNorm[1] >= 60) strengths.push({name:'好奇心 Curiosity', desc:'你天然想搞清楚事情为什么是这样。这是VIA研究里与学业表现关联最强的优势之一。', via:'Wisdom'});
+  if (riasecNorm[2] >= 60) strengths.push({name:'创造力 Creativity', desc:'你享受产出属于自己的东西。在青春期这个优势容易出现下降——如果你有，特别值得保护。', via:'Wisdom'});
+  if (riasecNorm[3] >= 60) strengths.push({name:'善良 Kindness', desc:'你能感知别人的需要并自然地想帮一把。这不是"软弱"，这是你在关系中建立深度信任的核心能力。', via:'Humanity'});
+  if (riasecNorm[4] >= 60) strengths.push({name:'领导力 Leadership', desc:'你有把事情往前推、把人组织起来的能量。领导力不是"命令别人"，是"让团队做到自己单干做不到的事"。', via:'Justice'});
+  if (riasecNorm[0] >= 60) strengths.push({name:'毅力 Perseverance', desc:'你面对需要动手、需要反复尝试的事时不会轻易放弃。这种"做到底"的劲头在VIA框架里叫毅力。', via:'Courage'});
+
+  // Derive from Big Five
+  if (bfScores['O'] >= 60) strengths.push({name:'热爱学习 Love of Learning', desc:'你不是为了考试才学——你是真的享受学到新东西的过程。这是自我驱动型学习者的核心标志。', via:'Wisdom'});
+  if (bfScores['C'] >= 60) strengths.push({name:'自律 Self-Regulation', desc:'你有管理自己时间和行为的能力。这在青少年时期是非常宝贵的优势，是很多成年人都没完全掌握的。', via:'Temperance'});
+  if (bfScores['A'] >= 60) strengths.push({name:'社交智能 Social Intelligence', desc:'你善于理解社交情境和他人的情绪。这是"让人舒服的能力"——在任何一个团队里都是稀缺品。', via:'Humanity'});
+  if (bfScores['N'] <= 40) strengths.push({name:'希望 Optimism/Hope', desc:'你对未来倾向于持有积极预期，心态比较稳。VIA研究发现，希望感是与青少年生活满意度关联最强的优势之一。', via:'Transcendence'});
+
+  // Derive from mindset
+  let mindsetGrowth = 0;
+  [40,41,42,43].forEach(qi => {
+    let v = answers[qi] || 3;
+    if (qi === 40 || qi === 43) v = 6 - v; // reverse
+    mindsetGrowth += v;
+  });
+  mindsetGrowth = Math.round(mindsetGrowth / 16 * 100);
+  if (mindsetGrowth >= 60) strengths.push({name:'成长型思维 Growth Mindset', desc:'你相信能力可以通过努力增长。Dweck的研究表明，这种信念本身就是学业和职业成就的最强预测指标之一。', via:'Wisdom'});
+  if (answers[41] >= 4) strengths.push({name:'韧性 Resilience', desc:'你在面对失败时能保持对自身能力的信心。这不是"不在乎失败"，而是"知道失败不等于我不行"。', via:'Courage'});
+
+  // Deduplicate and pick top 5
+  let seen = new Set();
+  strengths = strengths.filter(s => { if (seen.has(s.name)) return false; seen.add(s.name); return true; });
+  strengths = strengths.slice(0, 5);
+  // If less than 5, pad with generic
+  if (strengths.length < 4) {
+    let extras = [
+      {name:'幽默感 Humor', desc:'你能在紧张的情境中找到轻松的角度。在团队中，幽默感是化解压力、建立连接的高效工具。', via:'Transcendence'},
+      {name:'判断力 Judgment', desc:'你习惯从多个角度想问题，不急于下结论。这在信息爆炸的时代是越来越稀缺的能力。', via:'Wisdom'},
+      {name:'公平感 Fairness', desc:'你对不公平的事情有天然的反感，愿意站出来维护公正。这是团队和社会健康运转的基石。', via:'Justice'},
+    ];
+    for (let e of extras) {
+      if (strengths.length >= 5) break;
+      if (!strengths.find(s => s.name === e.name)) strengths.push(e);
+    }
+  }
+  strengths = strengths.slice(0, 5);
+
+  // --- 4. SDT Profile ---
+  // Autonomy: value_main=0, value_eod=0, value_flow=0 or 1
+  let autonomy = 0, competence = 0, relatedness = 0;
+  if (answers[44] === 0) autonomy++;       // 完全靠自己做出东西
+  if (answers[44] === 1) competence++;      // 攻克难题
+  if (answers[44] === 2) relatedness++;     // 帮人改变处境
+  if (answers[44] === 3) relatedness++;     // 带团队
+  if (answers[45] === 0) autonomy++;        // 按自己节奏
+  if (answers[45] === 1) competence++;       // 做成难事
+  if (answers[45] === 2) relatedness++;     // 团队搞定
+  if (answers[45] === 3) relatedness++;     // 帮助具体的人
+  if (answers[46] === 0) competence++;       // 研究问题
+  if (answers[46] === 1) autonomy++;        // 自己动手做
+  if (answers[46] === 2) autonomy++;        // 创作表达
+  if (answers[46] === 3) relatedness++;     // 朋友策划活动
+  if (answers[47] === 0) competence++;       // 解决问题
+  if (answers[47] === 1) relatedness++;     // 倾听建议
+  if (answers[47] === 2) competence++;       // 整理规划
+  if (answers[47] === 3) relatedness++;     // 合作完成
+
+  let sdtMax = Math.max(autonomy, competence, relatedness, 1);
+  let sdtNorm = {
+    autonomy: Math.round(autonomy / sdtMax * 100),
+    competence: Math.round(competence / sdtMax * 100),
+    relatedness: Math.round(relatedness / sdtMax * 100),
+  };
+
+  // --- 5. Subject recommendations ---
+  let subjAreas = [];
+  if (answers[48] === 0) subjAreas.push({area:'数理与工程类', icon:'📐', reason:'你对数学、物理、化学这些有明确逻辑体系的学科有天然的舒适感。可以考虑关注理科、工科、数据科学等方向。'});
+  if (answers[48] === 1) subjAreas.push({area:'人文与社科类', icon:'📖', reason:'你对语言、历史、社会结构有敏感度。可以考虑法学、新闻传播、社会学、教育学等方向。'});
+  if (answers[48] === 2) subjAreas.push({area:'生命与认知科学类', icon:'🧠', reason:'你对生命、心理、自然有好奇心。可以考虑心理学、生物、医学、环境科学等方向。'});
+  if (answers[48] === 3) subjAreas.push({area:'艺术与创意类', icon:'🎨', reason:'你在动手和表达中找到能量。可以考虑设计、音乐、美术、影视等方向。'});
+  if (answers[48] === 4) subjAreas.push({area:'技术与应用类', icon:'💻', reason:'你对技术、系统、编程有亲近感。可以考虑计算机科学、软件工程、人工智能等方向。'});
+
+  if (answers[49] === 0) subjAreas.push({area:'科研与探索方向', icon:'🔬', reason:'你对"搞清楚一个问题"这件事本身有强烈的内在动机——这是研究型人才的标志。'});
+  if (answers[49] === 1) subjAreas.push({area:'创意与表达方向', icon:'✨', reason:'你享受创作的过程——把一个想法变成别人能看到的作品。'});
+  if (answers[49] === 2) subjAreas.push({area:'社会创新与公共事务', icon:'🌍', reason:'你对解决现实问题有热情。可以考虑公共管理、社会创新、城市规划等方向。'});
+  if (answers[49] === 3) subjAreas.push({area:'社会研究与教育', icon:'👥', reason:'你对"人"有天然的好奇。社会学、心理学、教育学都可能是适合你的方向。'});
+
+  // --- 6. Activity recommendations ---
+  let activities = [];
+  if (riasecNorm[0] >= 50) activities.push({act:'动手类社团或比赛', why:'机器人社团、模型制作、体育训练、创客空间——任何让你手和脑一起动的活动'});
+  if (riasecNorm[1] >= 50) activities.push({act:'竞赛或自主研究', why:'学科竞赛、科研夏令营、自己做一个研究项目——找个你好奇的问题，用一学期的时间搞明白'});
+  if (riasecNorm[2] >= 50) activities.push({act:'创作类社团或投稿', why:'文学社、美术社、乐队、视频创作、校刊投稿——定期产出属于自己的作品'});
+  if (riasecNorm[3] >= 50) activities.push({act:'志愿服务或同伴辅导', why:'做志愿者、当学弟学妹的mentor、参与社区服务——在帮别人的过程中确认自己的价值'});
+  if (riasecNorm[4] >= 50) activities.push({act:'领导力项目或创业体验', why:'学生会、模联、创业比赛、自己发起一个小项目——练习把想法变成行动'});
+  if (riasecNorm[5] >= 50) activities.push({act:'规划或管理类实践', why:'做班级或社团的财务/秘书、学习编程或数据分析、帮老师整理实验室——练习"让事情有序运转"'});
+
+  // --- RENDER REPORT ---
+  let now = new Date();
+  let dateStr = now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日';
+
+  let html = '<div class="report">';
+
+  // Header
+  html += '<h1>你的天赋探索报告</h1>';
+  html += '<div class="report-date">生成于 ' + dateStr + ' ｜ 基于 Holland RIASEC、Big Five、VIA、SDT 框架 ｜ <a class="restart-link" onclick="retakeFromReport()" style="cursor:pointer;">重新测试</a></div>';
+
+  // Section 0: How to read
+  html += '<h2>读懂这份报告</h2>';
+  html += '<p style="font-size:14px;color:#8b7355;line-height:1.8;">这不是诊断书，也不是预言。它是一张基于你当前状态的<strong>探索地图</strong>。上面标出的方向会随着你的经历而发展变化——15岁的Holland码和25岁的可能完全不同，这恰恰说明成长是正常的、探索是必要的。建议每1-2年重新探索一次。给家长：以下内容建议和孩子一起看，作为对话的起点。</p>';
+
+  // Section 1: Holland Code
+  html += '<h2>你的 Holland 兴趣代码</h2>';
+  html += '<div class="holland-code">';
+  for (let i = 0; i < 3; i++) {
+    let cls = i === 0 ? 'primary' : (i === 1 ? 'secondary' : 'tertiary');
+    html += '<div class="holland-letter ' + cls + '">' + ranked[i].l + '</div>';
+  }
+  html += '</div>';
+  html += '<p style="text-align:center;font-size:18px;font-weight:700;color:#5a3e2b;margin-bottom:24px;">' + hollandCode + ' — 你的三字母代码</p>';
+
+  for (let i = 0; i < 3; i++) {
+    let l = ranked[i].l;
+    html += '<div class="type-card">';
+    html += '<div class="type-name">' + (i+1) + '. ' + typeNames[l] + '</div>';
+    html += '<div class="type-desc">' + typeDescs[l] + '</div>';
+    html += '</div>';
+  }
+
+  // Quadrant chart
+  html += '<h2>你的位置：People vs. Things × Data vs. Ideas</h2>';
+  html += '<div class="chart-area">';
+  html += '<p style="font-size:14px;color:#8b7355;text-align:center;margin-bottom:16px;">这是 Holland 框架的两条基础维度。你的位置越靠近某端，说明你的兴趣越偏向那个方向。</p>';
+  // CSS chart
+  let dotX = 50 + (diScore / 200 * 100);
+  let dotY = 50 + (ptScore / 200 * 100);
+  dotX = Math.max(5, Math.min(95, dotX));
+  dotY = Math.max(5, Math.min(95, dotY));
+  html += '<div style="position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto;border-left:2px solid #c49a6c;border-bottom:2px solid #c49a6c;">';
+  html += '<span style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:12px;color:#a0886c;">Data（数据/秩序）</span>';
+  html += '<span style="position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:12px;color:#a0886c;">Ideas（创意/影响）</span>';
+  html += '<span style="position:absolute;left:-20px;top:50%;transform:translateY(-50%) rotate(-90deg);font-size:12px;color:#a0886c;white-space:nowrap;">Things（事物）</span>';
+  html += '<span style="position:absolute;right:-20px;top:50%;transform:translateY(-50%) rotate(-90deg);font-size:12px;color:#a0886c;white-space:nowrap;">People（人）</span>';
+  html += '<div style="position:absolute;left:'+dotX+'%;top:'+dotY+'%;width:18px;height:18px;background:#c49a6c;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 2px 10px rgba(196,154,108,.5);"></div>';
+  html += '<div style="position:absolute;left:'+dotX+'%;top:'+(dotY-8)+'%;transform:translate(-50%,-100%);font-size:12px;font-weight:600;color:#5a3e2b;white-space:nowrap;">● 你在这里</div>';
+  html += '</div>';
+  html += '</div>';
+
+  // Section 2: Big Five Profile
+  html += '<h2>你的性格轮廓（Big Five）</h2>';
+  html += '<p style="font-size:14px;color:#8b7355;margin-bottom:20px;">基于你的回答，以下是你在五大性格维度上的倾向。这不是"高好低坏"——每个维度的高低都有各自的优势场景。</p>';
+  const bfOrder = ['E','O','C','A','N'];
+  bfOrder.forEach(d => {
+    let s = bfScores[d];
+    let high = s >= 50;
+    html += '<div class="sdt-bar-wrap">';
+    html += '<div class="sdt-label"><span>' + bfNames[d] + (high ? '（偏' + (d==='N'?'敏感':'高') + '）' : '（偏' + (d==='N'?'稳定':'低') + '）') + '</span><span>' + s + '</span></div>';
+    html += '<div class="sdt-bar-bg"><div class="sdt-bar-fill" style="width:'+s+'%;background:' + (d==='N' ? (high ? '#d4a87c' : '#8bbf9f') : '#c49a6c') + '"></div></div>';
+    html += '<p style="font-size:13px;color:#8b7355;margin-top:4px;">' + (high ? bfHigh[d] : bfLow[d]) + '</p>';
+    html += '</div>';
+  });
+
+  // Section 3: Signature Strengths
+  html += '<h2>你的签名优势（Top 5）</h2>';
+  html += '<p style="font-size:14px;color:#8b7355;margin-bottom:20px;">基于 VIA 性格优势框架和 CliftonStrengths 方法论，以下是你最突出的五项优势。这些是你和别人不一样的地方——请保护它们，使用它们。</p>';
+  strengths.forEach((s, i) => {
+    html += '<div class="strength-item">';
+    html += '<div class="strength-rank">' + (i+1) + '</div>';
+    html += '<div class="strength-info"><h4>' + s.name + '</h4><p>' + s.desc + '</p></div>';
+    html += '</div>';
+  });
+
+  // Section 4: SDT Motivation
+  html += '<h2>你的动力引擎（SDT 驱动力分析）</h2>';
+  html += '<p style="font-size:14px;color:#8b7355;margin-bottom:20px;">自我决定理论认为，人有三种基本心理需求——自主、胜任、归属。看看你的配比：</p>';
+  ['autonomy','competence','relatedness'].forEach(k => {
+    let names = {autonomy:'自主需求', competence:'胜任需求', relatedness:'归属需求'};
+    let descs = {
+      autonomy:'你想自己做决定。给你自由空间比给你奖励更有效。高压管控的环境会让你迅速失去动力。',
+      competence:'你渴望做成难事。给你一个有挑战的目标，你会自己找到办法。太简单或太模糊的任务会让你提不起劲。',
+      relatedness:'你需要和人一起。好的团队氛围对你的驱动力影响巨大。独自面对困难会让你能量下降很快。'
+    };
+    html += '<div class="sdt-bar-wrap">';
+    html += '<div class="sdt-label"><span>' + names[k] + '</span><span>' + sdtNorm[k] + '%</span></div>';
+    html += '<div class="sdt-bar-bg"><div class="sdt-bar-fill ' + k + '" style="width:' + sdtNorm[k] + '%"></div></div>';
+    html += '<p style="font-size:13px;color:#8b7355;margin-top:4px;">' + descs[k] + '</p>';
+    html += '</div>';
+  });
+
+  // Section 5: Mindset
+  html += '<h2>你的思维模式</h2>';
+  let mindsetLabel = mindsetGrowth >= 65 ? '成长型思维倾向较强' : (mindsetGrowth >= 40 ? '混合型思维' : '固定型思维倾向较明显');
+  let mindsetDesc = mindsetGrowth >= 65
+    ? '你倾向于相信能力可以通过努力增长。Dweck团队数十年的研究表明，这种信念与学业成就、抗挫折能力显著正相关。你面对挑战时更可能把它看作成长机会，而不是威胁。'
+    : (mindsetGrowth >= 40
+      ? '你在不同情境下表现出不同的思维模式。在某些领域你可能相信努力可以改变结果，在另一些领域则可能有"我就不是这块料"的想法。留意那些你觉得自己"天生不行"的领域——那里可能藏着被你忽略的成长空间。'
+      : '你目前倾向于认为能力是比较固定的——有些事情"天生擅长"，有些事情"天生不行"。这不是"错"的，但Dweck的研究提醒我们：这种信念会限制你尝试新事物的勇气。好消息是：思维模式本身就可以改变。');
+  html += '<div class="mindset-indicator">';
+  html += '<span>固定型</span>';
+  html += '<div class="mindset-line" style="flex:1"><div style="position:absolute;left:'+mindsetGrowth+'%;top:-2px;width:12px;height:12px;background:#fff;border:3px solid #c49a6c;border-radius:50%;transform:translateX(-50%);"></div></div>';
+  html += '<span>成长型</span>';
+  html += '</div>';
+  html += '<p style="text-align:center;font-weight:600;color:#5a3e2b;margin:8px 0;">' + mindsetLabel + '（' + mindsetGrowth + '分）</p>';
+  html += '<p style="font-size:14px;color:#8b7355;">' + mindsetDesc + '</p>';
+
+  // Section 6: Interest Areas
+  html += '<h2>值得关注的探索方向</h2>';
+  // remove duplicates
+  let seenAreas = new Set();
+  subjAreas = subjAreas.filter(a => { if (seenAreas.has(a.area)) return false; seenAreas.add(a.area); return true; });
+  subjAreas.forEach(a => {
+    html += '<div class="rec-item"><div class="rec-icon">' + a.icon + '</div><div class="rec-text"><strong>' + a.area + '</strong><div class="rec-reason">' + a.reason + '</div></div></div>';
+  });
+
+  // Section 7: Activity recommendations
+  html += '<h2>现阶段可以试试这些</h2>';
+  activities.forEach(a => {
+    html += '<div class="rec-item"><div class="rec-icon">→</div><div class="rec-text"><strong>' + a.act + '</strong><div class="rec-reason">' + a.why + '</div></div></div>';
+  });
+
+  // Reminder
+  html += '<div class="reminder-box"><strong>这份报告是一张快照，不是一个结论。</strong><br><br>荷兰的研究追踪发现，从15岁到25岁，人的RIASEC兴趣类型会发生显著变化。你不需要在16岁就找到正确答案——你需要的是保持探索的勇气。<br><br>建议每1-2年重新测评一次，看看自己变了多少。</div>';
+
+  // Theory basis
+  html += '<div style="margin-top:36px;padding-top:24px;border-top:1px solid #f0e8dd;font-size:12px;color:#c4a88c;text-align:center;">';
+  html += '理论依据：Holland\'s RIASEC Model (1959) · Strong Interest Inventory<br>';
+  html += 'VIA Character Strengths (Peterson & Seligman, 2004) · VIA Youth-96 (中国版验证)<br>';
+  html += 'Big Five (Costa & McCrae, 1992) · Self-Determination Theory (Deci & Ryan, 2000)<br>';
+  html += 'Growth Mindset (Dweck, 2006) · CliftonStrengths (Gallup)';
+  html += '</div>';
+
+  // Retake button
+  html += '<button class="retake-btn" onclick="retakeFromReport()">↻ 重新测试</button>';
+  html += '<p class="no-save-notice">本次测试结果不会保存。关闭页面后数据即被清除。每次测试都是全新的独立会话。</p>';
+
+  html += '</div>'; // end report
+
+  // Show
+  clearProgress();
+  document.getElementById('screen-q').classList.remove('active');
+  document.getElementById('screen-r').innerHTML = html;
+  document.getElementById('screen-r').classList.add('active');
+  goToReport();
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressText').textContent = '完成';
+  document.getElementById('screen-r').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ==================== INIT ====================
+checkAccess();
+</script>
+
+</body>
+</html>
